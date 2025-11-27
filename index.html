@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Para Mi Vida ❤️</title>
+  <style>
+    :root {
+      --bg: #ffdfe6;
+      --heart: #ff4d6d;
+      --text: #3b2a2a;
+      --card: rgba(255,255,255,0.85);
+      --shadow: 0 8px 20px rgba(0,0,0,.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #fff0f3 0%, var(--bg) 100%);
+      color: var(--text);
+      overflow-x: hidden;
+      position: relative;
+      padding: 30px;
+    }
+
+    /* corazones animados (fondito) */
+    .heart {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: var(--heart);
+      transform: rotate(45deg);
+      opacity: .75;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+    .heart::before, .heart::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: var(--heart);
+      border-radius: 50%;
+    }
+    .heart::before { top: -9px; left: 0; }
+    .heart::after  { top: 0; left: -9px; }
+    @keyframes floatUp {
+      from { transform: translateY(120vh) rotate(45deg) scale(.9); opacity: .9; }
+      to   { transform: translateY(-10vh) rotate(45deg) scale(1.1); opacity: 0; }
+    }
+
+    /* pantalla de contraseña */
+    #password-screen {
+      position: relative;
+      height: calc(100vh - 60px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+      z-index: 2;
+    }
+    #password-screen h1 {
+      color: var(--heart);
+      font-size: 2.1rem;
+      letter-spacing: .5px;
+    }
+    #password-screen p {
+      color: #6b313b;
+      opacity: .9;
+    }
+    #password-screen input {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 2px solid rgba(255,77,109,.12);
+      font-size: 1rem;
+      outline: none;
+      width: min(420px, 80%);
+      text-align: center;
+      background: rgba(255,255,255,.9);
+    }
+    #password-screen button {
+      padding: 10px 26px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(90deg,var(--heart),#ff6b88);
+      color: white;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      transition: transform .12s ease;
+    }
+    #password-screen button:active { transform: scale(.98); }
+
+    /* contenido principal */
+    #main-content {
+      display: none;
+      max-width: 1100px;
+      margin: 0 auto;
+      z-index: 2;
+    }
+    header {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:8px;
+      margin-bottom: 18px;
+    }
+    header h1 {
+      color: var(--heart);
+      font-size: 2rem;
+    }
+    nav {
+      display:flex;
+      gap:12px;
+      justify-content:center;
+      margin-bottom: 16px;
+      flex-wrap:wrap;
+    }
+    nav button {
+      background: var(--card);
+      border: 2px solid rgba(255,77,109,.14);
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0,0,0,.06);
+    }
+    nav button.active {
+      background: linear-gradient(90deg,var(--heart),#ff7a96);
+      color: white;
+      border: none;
+    }
+
+    section {
+      display: none;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    section.active { display:block; }
+
+    /* galería */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .gallery img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.06);
+      border: 4px solid rgba(255,255,255,.6);
+      cursor: zoom-in;
+    }
+
+    /* modal/lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox__img {
+      max-width: 92vw;
+      max-height: 85vh;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.4);
+      border: 6px solid white;
+    }
+    .lightbox__close {
+      position: absolute;
+      top: 18px; right: 18px;
+      background: white;
+      color: #222;
+      border: none;
+      border-radius: 999px;
+      width: 42px; height: 42px;
+      font-size: 20px; font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0,0,0,.3);
+    }
+
+    /* lista vertical de música */
+    .music-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 12px;
+      align-items: center;
+    }
+    .music-item {
+      width: 100%;
+      max-width: 560px;
+      background: white;
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.06);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      border-left: 6px solid rgba(255,77,109,.12);
+      flex-direction: column;
+    }
+    .music-item .title {
+      color: var(--heart);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .music-item audio {
+      width: 100%;
+      outline: none;
+    }
+
+    /* notitas */
+    .notes {
+      display:flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .note {
+      background: linear-gradient(180deg, #fff, #fff7f9);
+      padding: 12px 14px;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.05);
+      border: 1px solid rgba(255,77,109,.06);
+      font-weight: 600;
+    }
+
+    /* botón flotante Play/Pause */
+    .audio-toggle {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      z-index: 60;
+      background: linear-gradient(90deg,var(--heart),#ff7a96);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-weight: 800;
+      box-shadow: 0 14px 30px rgba(0,0,0,.25);
+      cursor: pointer;
+    }
+
+    /* responsive */
+    @media (max-width:600px){
+      .music-item { padding: 10px; }
+      .gallery img { height: 120px; }
+      header h1 { font-size: 1.6rem; }
+    }
+
+    /* pequeñas ayudas */
+    .hint { color: #7a2f3d; opacity: .9; margin-top: 8px; font-size: .95rem; text-align:center; }
+    .muted { color: #6d3a44; opacity:.7; font-weight:500; }
+ /* ===== Player estilo "Now Playing" ===== */
+.player-list{
+  display:flex; flex-direction:column; gap:16px; margin-top:12px; align-items:center;
+}
+.player-card{
+  width:100%; max-width:620px;
+  background: linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.35));
+  border: 1px solid rgba(255,77,109,.15);
+  backdrop-filter: blur(10px);
+  border-radius: 18px; padding:14px; box-shadow: 0 12px 30px rgba(0,0,0,.10);
+}
+.player__top{ display:flex; align-items:center; gap:12px; }
+.player__cover{
+  width:56px; height:56px; flex:0 0 56px;
+  border-radius:10px; object-fit:cover; box-shadow: 0 6px 16px rgba(0,0,0,.15);
+}
+.player__meta{ display:flex; flex-direction:column; min-width:0; }
+.player__title{ font-weight:800; color:#1d1b1b; }
+.player__artist{ font-weight:600; color:#6b313b; opacity:.85; font-size:.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+.player__progress{ margin:10px 0 4px; }
+.player__range{
+  -webkit-appearance:none; appearance:none; width:100%; height:8px; border-radius:999px;
+  background: linear-gradient(var(--heart),var(--heart)) no-repeat, rgba(0,0,0,.15);
+  background-size:0% 100%; /* se actualiza por JS */
+  outline:none; cursor:pointer;
+}
+.player__range::-webkit-slider-thumb{
+  -webkit-appearance:none; appearance:none; width:16px; height:16px; border-radius:50%;
+  background:#fff; border:2px solid var(--heart); box-shadow:0 2px 10px rgba(0,0,0,.2);
+}
+.player__range::-moz-range-thumb{
+  width:16px; height:16px; border-radius:50%;
+  background:#fff; border:2px solid var(--heart); box-shadow:0 2px 10px rgba(0,0,0,.2);
+}
+.player__times{ display:flex; justify-content:space-between; font-size:.85rem; color:#6b313b; opacity:.9;}
+
+.player__controls{ display:flex; align-items:center; justify-content:center; gap:16px; margin-top:6px;}
+.player-btn{
+  background:white; border:none; border-radius:999px; width:44px; height:44px; cursor:pointer;
+  box-shadow:0 10px 24px rgba(0,0,0,.12); display:grid; place-items:center;
+}
+.player-btn--primary{ width:54px; height:54px; background:linear-gradient(90deg,var(--heart),#ff7a96); color:#fff; font-weight:900; }
+.player-btn svg{ width:20px; height:20px; fill:currentColor; }
+.player-btn--primary svg{ width:22px; height:22px; }
+
+  </style>
+</head>
+<body>
+  <!-- corazones dinámicos -->
+  <script>
+    // crea corazones flotando (decoración)
+    for (let i = 0; i < 28; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.style.left = Math.random() * 100 + 'vw';
+      const size = 10 + Math.random() * 30;
+      h.style.width = size + 'px';
+      h.style.height = size + 'px';
+      h.style.animation = `floatUp ${6 + Math.random() * 8}s linear ${-Math.random()*8}s infinite`;
+      h.style.opacity = 0.6 + Math.random() * 0.4;
+      document.body.appendChild(h);
+    }
+  </script>
+
+  <!-- AUDIO DE FONDO (se inicia tras contraseña) -->
+  <audio id="bg-audio" src="musica/fondo.mp3" loop preload="auto"></audio>
+  <button class="audio-toggle" id="audioToggle" style="display:none" aria-label="Reproducir o pausar música" onclick="toggleAudio()">
+    ⏸️ Pausar música
+  </button>
+
+  <!-- PANTALLA DE CONTRASEÑA -->
+  <div id="password-screen" aria-live="polite">
+    <h1>✨ Para mi amor ✨</h1>
+    <p class="muted">Escribe la contraseña para entrar</p>
+    <input id="password" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="off" />
+    <div>
+      <button onclick="checkPassword()">Entrar</button>
+    </div>
+    <p class="hint">Pista cariñosa: <strong>apodo que te digo seguido</strong> 💘</p>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div id="main-content" role="main" aria-hidden="true">
+    <header>
+      <h1>💞 Para Mi Vida</h1>
+      <div class="muted">Un pequeño lugar con nuestros recuerdos, canciones y notitas.</div>
+    </header>
+
+    <nav aria-label="Secciones">
+      <button id="btn-momentos" onclick="showSection('momentos')">Nuestros momentos</button>
+      <button id="btn-musica" onclick="showSection('musica')">Música</button>
+      <button id="btn-notas" onclick="showSection('notas')">Notitas</button>
+    </nav>
+
+    <section id="momentos" aria-labelledby="btn-momentos" tabindex="-1">
+      <h2>📸 Nuestros momentos</h2>
+      <p class="muted">Te amo cuchis</p>
+      <div class="gallery" id="gallery">
+        <!-- Cambia los src por tus imágenes -->
+        <img src="fotos/img1.jpeg" alt="Nuestro momento 1">
+        <img src="fotos/img2.jpeg" alt="Nuestro momento 2">
+        <img src="fotos/img3.jpeg" alt="Nuestro momento 3">
+        <img src="fotos/img4.jpeg" alt="Nuestro momento 4">
+      </div>
+    </section>
+
+    <section id="musica" aria-labelledby="btn-musica">
+  <h2>🎶 Nuestra música</h2>
+  <p class="muted">Musica que me recuerda a ti❤️</p>
+
+  <div class="player-list" id="playerList">
+    <!-- Player 1 -->
+    <div class="player-card" data-index="0">
+      <div class="player__top">
+        <img class="player__cover" src="fotos/c3.jpg" alt="Portada 1">
+        <div class="player__meta">
+          <div class="player__title">Congratulations</div>
+          <div class="player__artist">Mac Miller</div>
+        </div>
+      </div>
+
+      <div class="player__progress">
+        <input class="player__range" type="range" min="0" value="0" step="0.1">
+        <div class="player__times"><span class="time-current">0:00</span><span class="time-left">-0:00</span></div>
+      </div>
+
+      <div class="player__controls">
+        <button class="player-btn prev" aria-label="Anterior" title="Anterior">
+          <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 20 6v12z"/></svg>
+        </button>
+        <button class="player-btn player-btn--primary play" aria-label="Reproducir/Pausar" title="Reproducir/Pausar">
+          <svg class="icon-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg>
+          <svg class="icon-pause" style="display:none" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+        </button>
+        <button class="player-btn next" aria-label="Siguiente" title="Siguiente">
+          <svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM4 18V6l10 6z"/></svg>
+        </button>
+      </div>
+
+      <audio preload="metadata" src="musica/cancion1.mp3"></audio>
+    </div>
+
+    <!-- Player 2 -->
+    <div class="player-card" data-index="1">
+      <div class="player__top">
+        <img class="player__cover" src="fotos/c2.jpg" alt="Portada 2">
+        <div class="player__meta">
+          <div class="player__title">Luther</div>
+          <div class="player__artist">Kendrick Lamar</div>
+        </div>
+      </div>
+
+      <div class="player__progress">
+        <input class="player__range" type="range" min="0" value="0" step="0.1">
+        <div class="player__times"><span class="time-current">0:00</span><span class="time-left">-0:00</span></div>
+      </div>
+
+      <div class="player__controls">
+        <button class="player-btn prev" aria-label="Anterior" title="Anterior">
+          <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 20 6v12z"/></svg>
+        </button>
+        <button class="player-btn player-btn--primary play" aria-label="Reproducir/Pausar" title="Reproducir/Pausar">
+          <svg class="icon-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg>
+          <svg class="icon-pause" style="display:none" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+        </button>
+        <button class="player-btn next" aria-label="Siguiente" title="Siguiente">
+          <svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM4 18V6l10 6z"/></svg>
+        </button>
+      </div>
+
+      <audio preload="metadata" src="musica/cancion2.mp3"></audio>
+    </div>
+
+    <!-- Player 3 -->
+    <div class="player-card" data-index="2">
+      <div class="player__top">
+        <img class="player__cover" src="fotos/c1.jpg" alt="Portada 3">
+        <div class="player__meta">
+          <div class="player__title">Lo que siento</div>
+          <div class="player__artist">Cuco</div>
+        </div>
+      </div>
+
+      <div class="player__progress">
+        <input class="player__range" type="range" min="0" value="0" step="0.1">
+        <div class="player__times"><span class="time-current">0:00</span><span class="time-left">-0:00</span></div>
+      </div>
+
+      <div class="player__controls">
+        <button class="player-btn prev" aria-label="Anterior" title="Anterior">
+          <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 20 6v12z"/></svg>
+        </button>
+        <button class="player-btn player-btn--primary play" aria-label="Reproducir/Pausar" title="Reproducir/Pausar">
+          <svg class="icon-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg>
+          <svg class="icon-pause" style="display:none" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+        </button>
+        <button class="player-btn next" aria-label="Siguiente" title="Siguiente">
+          <svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM4 18V6l10 6z"/></svg>
+        </button>
+      </div>
+
+      <audio preload="metadata" src="musica/cancion3.mp3"></audio>
+    </div>
+  </div>
+</section>
+
+    
+
+    <section id="notas" aria-labelledby="btn-notas">
+      <h2>💌 Notitas</h2>
+      <p class="muted">Razones por las cuales la amo:</p>
+
+      <div class="notes">
+        <div class="note">Eres mi compañía favorita, incluso en los días silenciosos.</div>
+        <div class="note">Tus ojos le dan color a mis días grises.</div>
+        <div class="note">Gracias por ser tú, por tus detalles, paciencia y ternura.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL / LIGHTBOX -->
+  <div class="lightbox" id="lightbox" aria-modal="true" role="dialog" aria-label="Vista de imagen">
+    <button class="lightbox__close" id="lightboxClose" aria-label="Cerrar">✕</button>
+    <img class="lightbox__img" id="lightboxImg" alt="Imagen ampliada" />
+  </div>
+
+  <script>
+    // contraseña: "cuchis" (case-insensitive)
+    function checkPassword() {
+      const val = document.getElementById('password').value.trim();
+      if (val.toLowerCase() === 'cuchis') {
+        document.getElementById('password-screen').style.display = 'none';
+        const main = document.getElementById('main-content');
+        main.style.display = 'block';
+        main.setAttribute('aria-hidden', 'false');
+
+        // muestra y prepara el toggle del audio
+        const toggle = document.getElementById('audioToggle');
+        toggle.style.display = 'inline-flex';
+
+        // intenta reproducir música de fondo (ya hay interacción del usuario)
+        const bg = document.getElementById('bg-audio');
+        bg.volume = 0.5; // volumen suave
+        bg.play().then(() => {
+          setAudioBtnState(true);
+        }).catch(() => {
+          // si el navegador bloquea, dejamos el botón para que el usuario dé play
+          setAudioBtnState(false);
+        });
+
+        showSection('momentos');
+        document.getElementById('btn-momentos').classList.add('active');
+        setTimeout(() => document.getElementById('momentos').focus?.(), 250);
+      } else {
+        alert('Contraseña incorrecta 💔');
+      }
+    }
+
+    // play/pause de la música de fondo
+    function toggleAudio() {
+      const bg = document.getElementById('bg-audio');
+      if (bg.paused) {
+        bg.play().then(() => setAudioBtnState(true));
+      } else {
+        bg.pause();
+        setAudioBtnState(false);
+      }
+    }
+    function setAudioBtnState(playing) {
+      const btn = document.getElementById('audioToggle');
+      btn.textContent = playing ? '⏸️ Pausar música' : '▶️ Reproducir música';
+      btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    }
+
+    // navegación entre secciones
+    function showSection(id) {
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      if (id === 'momentos') document.getElementById('btn-momentos').classList.add('active');
+      if (id === 'musica') document.getElementById('btn-musica').classList.add('active');
+      if (id === 'notas') document.getElementById('btn-notas').classList.add('active');
+
+      document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+      const sec = document.getElementById(id);
+      if (sec) sec.classList.add('active');
+    }
+
+    // Enter para enviar contraseña
+    document.getElementById('password').addEventListener('keydown', function(e){
+      if (e.key === 'Enter') checkPassword();
+    });
+
+    // -------- Lightbox / Modal de imágenes --------
+    const gallery = document.getElementById('gallery');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxClose = document.getElementById('lightboxClose');
+
+    if (gallery) {
+      gallery.addEventListener('click', (e) => {
+        const img = e.target.closest('img');
+        if (!img) return;
+        openLightbox(img.src, img.alt || 'Foto');
+      });
+    }
+
+    function openLightbox(src, alt) {
+      lightboxImg.src = src;
+      lightboxImg.alt = alt;
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      lightboxImg.src = '';
+      document.body.style.overflow = '';
+    }
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox(); // clic en fondo
+    });
+    lightboxClose.addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lightbox.classList.contains('open')) {
+        closeLightbox();
+      }
+    });
+  </script>
+
+<script>
+  // ====== Mini reproductor en tarjetas tipo "Now Playing" ======
+  const cards = Array.from(document.querySelectorAll('.player-card'));
+
+  function formatTime(sec){
+    if (!isFinite(sec)) return "0:00";
+    const m = Math.floor(sec/60);
+    const s = Math.floor(sec%60).toString().padStart(2,'0');
+    return `${m}:${s}`;
+  }
+
+  function setRangeProgress(rangeEl, percent){
+    rangeEl.style.backgroundSize = `${percent}% 100%`;
+  }
+
+  // Pausar todos menos el que corresponde
+  function pauseOthers(exceptAudio){
+    cards.forEach(c=>{
+      const a = c.querySelector('audio');
+      if (a !== exceptAudio) {
+        a.pause();
+        const play = c.querySelector('.play .icon-play');
+        const pause = c.querySelector('.play .icon-pause');
+        play.style.display = '';
+        pause.style.display = 'none';
+      }
+    });
+  }
+
+  cards.forEach((card, idx)=>{
+    const audio = card.querySelector('audio');
+    const playBtn = card.querySelector('.play');
+    const iconPlay  = card.querySelector('.icon-play');
+    const iconPause = card.querySelector('.icon-pause');
+    const prevBtn = card.querySelector('.prev');
+    const nextBtn = card.querySelector('.next');
+    const range = card.querySelector('.player__range');
+    const tCurrent = card.querySelector('.time-current');
+    const tLeft = card.querySelector('.time-left');
+
+    // Cargar duración para el tiempo restante
+    audio.addEventListener('loadedmetadata', ()=>{
+      range.max = audio.duration || 0;
+      tLeft.textContent = `-${formatTime(audio.duration || 0)}`;
+    });
+
+    // Actualizar progreso mientras suena
+    audio.addEventListener('timeupdate', ()=>{
+      range.value = audio.currentTime;
+      const p = (audio.currentTime / (audio.duration || 1)) * 100;
+      setRangeProgress(range, p);
+      tCurrent.textContent = formatTime(audio.currentTime);
+      const left = Math.max(0, (audio.duration || 0) - audio.currentTime);
+      tLeft.textContent = `-${formatTime(left)}`;
+    });
+
+    // Al terminar, pasar a la siguiente tarjeta
+    audio.addEventListener('ended', ()=> {
+      const next = cards[idx+1] || cards[0];
+      next.querySelector('.play').click();
+    });
+
+    // Play/Pause
+    playBtn.addEventListener('click', ()=>{
+      if (audio.paused){
+        pauseOthers(audio);
+        audio.play();
+        iconPlay.style.display = 'none';
+        iconPause.style.display = '';
+      } else {
+        audio.pause();
+        iconPlay.style.display = '';
+        iconPause.style.display = 'none';
+      }
+    });
+
+    // Seek
+    range.addEventListener('input', ()=>{
+      audio.currentTime = parseFloat(range.value || 0);
+      const p = (audio.currentTime / (audio.duration || 1)) * 100;
+      setRangeProgress(range, p);
+    });
+
+    // Prev / Next
+    prevBtn.addEventListener('click', ()=>{
+      const prev = cards[idx-1] || cards[cards.length-1];
+      pauseOthers(null);
+      prev.querySelector('.play').click();
+    });
+    nextBtn.addEventListener('click', ()=>{
+      const next = cards[idx+1] || cards[0];
+      pauseOthers(null);
+      next.querySelector('.play').click();
+    });
+  });
+</script>
+
+
+</body>
+</html>
